@@ -42,3 +42,67 @@
   color: var(--silk-dim);
   pointer-events: none;
 }
+.scope__values {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  display: flex;
+  gap: 1rem;
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  color: var(--phosphor);
+  pointer-events: none;
+}
+.scope__hint {
+  position: absolute;
+  bottom: 0.8rem;
+  left: 0.9rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silk-faint);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+.scope:hover .scope__hint,
+.scope:focus-visible .scope__hint {
+  opacity: 1;
+}
+.scope__crosshair {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+  pointer-events: none;
+  transition: left 0.05s linear, top 0.05s linear;
+}
+.scope__crosshair::before,
+.scope__crosshair::after {
+  content: "";
+  position: absolute;
+  background: rgba(245, 167, 66, 0.35);
+}
+.scope__crosshair::before {
+  left: 50%;
+  top: -100vh;
+  width: 1px;
+  height: 200vh;
+  transform: translateX(-50%);
+}
+.scope__crosshair::after {
+  top: 50%;
+  left: -100vw;
+  width: 200vw;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+@media (max-width: 520px) {
+  .scope__values span:last-child {
+    display: none;
+  }
+}

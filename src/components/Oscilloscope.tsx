@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSynth } from "../audio/useSynth";
-import type { Waveform } from "../audio/synth";
+import { PITCH_RANGE, type Waveform } from "../audio/synth";
 import "./Oscilloscope.css";
 
 const TEAL = "#57e0d0";
@@ -22,10 +22,67 @@ function sample(w: Waveform, phase: number): number {
   }
 }
 
+const { min, max } = PITCH_RANGE;
+
 export function Oscilloscope() {
-  const { synth, powered, waveform, pitchHz, tone } = useSynth();
+  const { synth, powered, waveform, pitchHz, tone, note, setPitch, setTone } =
+    useSynth();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rafRef = useRef<number>(0);
+
+  /** Map a pointer position within the scope to pitch + tone. */
+  const setFromPoint = useCallback(
+    (clientX: number, clientY: number) => {
+      const el = canvasRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const fx = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      const fy = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+      setPitch(min * Math.pow(max / min, fx)); // log scale across the range
+      setTone(1 - fy); // top = brighter
+    },
+    [setPitch, setTone],
+  );
+
+  const onPointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      // Mouse hover updates freely; touch only fires move while pressed.
+      setFromPoint(e.clientX, e.clientY);
+    },
+    [setFromPoint],
+  );
+
+  const onPointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      setFromPoint(e.clientX, e.clientY);
+    },
+    [setFromPoint],
+  );
+
+  const onKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      const semitone = Math.pow(2, 1 / 12);
+      switch (e.key) {
+        case "ArrowRight":
+          setPitch(Math.min(max, pitchHz * semitone));
+          break;
+        case "ArrowLeft":
+          setPitch(Math.max(min, pitchHz / semitone));
+          break;
+        case "ArrowUp":
+          setTone(Math.min(1, tone + 0.06));
+          break;
+        case "ArrowDown":
+          setTone(Math.max(0, tone - 0.06));
+          break;
+        default:
+          return;
+      }
+      e.preventDefault();
+    },
+    [pitchHz, tone, setPitch, setTone],
+  );
 
   // Keep the latest reactive values available to the draw loop
   // without re-subscribing the animation frame on every change.
@@ -157,12 +214,41 @@ export function Oscilloscope() {
     };
   }, [synth]);
 
+  const cutoffHz = Math.round(140 * Math.pow(64, tone));
+  const posX = Math.log(pitchHz / min) / Math.log(max / min);
+
   return (
-    <div className="scope" data-powered={powered}>
+    <div
+      className="scope"
+      data-powered={powered}
+      role="slider"
+      tabIndex={0}
+      aria-label="Oscilloscope — drag to set pitch and tone"
+      aria-valuetext={`${note}, ${Math.round(pitchHz)} hertz, filter ${cutoffHz} hertz`}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={Math.round(pitchHz)}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onKeyDown={onKeyDown}
+    >
       <canvas ref={canvasRef} className="scope__canvas" aria-hidden="true" />
+      <div
+        className="scope__crosshair"
+        aria-hidden="true"
+        style={{ left: `${posX * 100}%`, top: `${(1 - tone) * 100}%` }}
+      />
       <div className="scope__frame" aria-hidden="true" />
       <div className="scope__readout mono">
         <span style={{ color: AMBER }}>●</span> {powered ? "LIVE" : "STANDBY"}
+      </div>
+      <div className="scope__values mono" aria-hidden="true">
+        <span>{note}</span>
+        <span>{Math.round(pitchHz)} Hz</span>
+        <span>Ø {cutoffHz} Hz</span>
+      </div>
+      <div className="scope__hint mono" aria-hidden="true">
+        drag to play · ← → pitch · ↑ ↓ tone
       </div>
     </div>
   );
