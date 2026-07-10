@@ -1,0 +1,80 @@
+.env__intro {
+  color: var(--silk-dim);
+  max-width: 48ch;
+  margin-bottom: 1.4rem;
+}
+.env__plot {
+  width: 100%;
+  height: clamp(160px, 30vw, 240px);
+  background:
+    linear-gradient(180deg, var(--panel-deep), #0c0f0e);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  touch-action: none;
+  overflow: visible;
+}
+.env__axis {
+  stroke: var(--line);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+.env__line {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px rgba(245, 167, 66, 0.6));
+}
+.env__fill {
+  fill: rgba(245, 167, 66, 0.08);
+  stroke: none;
+}
+.env__handle {
+  fill: var(--panel);
+  stroke: var(--amber);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  transition: fill 0.15s var(--ease);
+}
+.env__handle:hover,
+.env__handle:focus-visible {
+  fill: var(--amber);
+}
+.env__handle:active {
+  cursor: grabbing;
+}
+.env__values {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  margin-top: 1.4rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--line-soft);
+}
+.env__values div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.8rem 1rem;
+  background: var(--panel);
+}
+.env__values dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--silk-faint);
+}
+.env__values dd {
+  font-size: var(--step-0);
+  color: var(--amber);
+}
+
+@media (max-width: 560px) {
+  .env__values {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
