@@ -1,7 +1,8 @@
 {
-  "name": "t2",
+  "name": "meridian-8",
+  "description": "Landing page for the MERIDIAN·8 eight-voice analog polyphonic synthesizer",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
