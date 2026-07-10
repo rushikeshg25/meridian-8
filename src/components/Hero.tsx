@@ -20,9 +20,7 @@ export function Hero() {
         </p>
 
         <h1 className="display hero__title">
-          A synthesizer you can
-          <br />
-          hear before it ships.
+          A synthesizer you can hear before it ships.
         </h1>
 
         <p className="hero__lede">

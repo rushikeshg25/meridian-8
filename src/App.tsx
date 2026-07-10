@@ -22,9 +22,9 @@ export default function App() {
         <div className="shell page__stack">
           <div className="page__row" id="oscillators">
             <Oscillators />
-            <Envelope />
+            <Filter />
           </div>
-          <Filter />
+          <Envelope />
           <Specs />
         </div>
 

@@ -11,7 +11,9 @@
 }
 .hero__title {
   font-size: var(--step-4);
-  max-width: 16ch;
+  max-width: 15ch;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 .hero__lede {
   max-width: 54ch;
