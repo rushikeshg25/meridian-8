@@ -23,7 +23,6 @@ export class Synth {
   private ctx: AudioContext | null = null;
   private oscA: OscillatorNode | null = null;
   private oscB: OscillatorNode | null = null;
-  private mix: GainNode | null = null;
   private filter: BiquadFilterNode | null = null;
   private vca: GainNode | null = null;
   private analyser: AnalyserNode | null = null;
@@ -78,7 +77,6 @@ export class Synth {
     this.ctx = ctx;
     this.oscA = oscA;
     this.oscB = oscB;
-    this.mix = mix;
     this.filter = filter;
     this.vca = vca;
     this.analyser = analyser;
@@ -152,7 +150,7 @@ export class Synth {
    * used to draw the FILTER module's live curve. Falls back to a
    * pure-maths model when the graph isn't built yet.
    */
-  filterResponse(freqs: Float32Array): Float32Array {
+  filterResponse(freqs: Float32Array<ArrayBuffer>): Float32Array {
     const mag = new Float32Array(freqs.length);
     if (this.filter) {
       const phase = new Float32Array(freqs.length);
